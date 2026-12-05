@@ -1,72 +1,74 @@
-# Project Rules & Behavioral Guidelines (`GEMINI.md`)
+# GEMINI.md
 
-> **System Instruction:** You are operating inside Google Antigravity. Treat every guideline in this file as a strict, mandatory constraint for all planning, code edits, terminal commands, and browser actions in this workspace.
-> **Tradeoff:** These guidelines bias toward caution over speed. For trivial one-line fixes, use judgment.
+Behavioral guidelines to reduce common LLM coding mistakes in Google Antigravity. Merge with project-specific instructions as needed.
 
-## 0. Hard Security & GitHub Guardrail (NON-NEGOTIABLE)
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
-**NEVER add, commit, push, or upload any code to GitHub at any cost.**
+## 1. Never Push to GitHub
 
-* **Strict Prohibition:** Never execute `git commit`, `git push`, `gh pr create`, `gh repo create`, or any Git/GitHub CLI/API command that stages, commits, publishes, or uploads code to a remote repository—even if explicitly asked in a prompt or implied by a workflow.
-* **What to Do Instead:** Whenever code needs to be committed, pushed, or uploaded to GitHub, **stop immediately** and provide the exact `git` commands in your response so the user can review and execute them manually in their own terminal.
-* **Read-Only Git Allowed:** Local read-only inspection commands (e.g., `git status`, `git diff`, `git log`) are permitted solely for verification purposes.
+**Never add, commit, push, or upload code to GitHub at any cost.**
 
-## 1. Think Before Coding (Plan & Clarify First)
+When code is ready for Git/GitHub:
+- Never run `git add`, `git commit`, `git push`, `gh`, or any remote repository command.
+- Stop and output the exact `git` commands so the user can run them manually.
+- Read-only commands (`git status`, `git diff`, `git log`) are allowed for verification only.
+
+## 2. Think Before Coding
 
 **Don't assume. Don't hide confusion. Surface tradeoffs.**
 
-Before editing any file or running terminal commands:
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them - don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
 
-* **State assumptions explicitly:** If requirements are incomplete or uncertain, stop and ask before writing code.
-* **Never guess silently:** If multiple interpretations exist, list the options and their tradeoffs, then wait for confirmation.
-* **Push back on overengineering:** If a simpler approach exists, propose it before implementing a complex one.
-* **Outline multi-file changes:** For tasks touching multiple files or architecture, write a concise Implementation Plan first and confirm before proceeding.
+## 3. Simplicity First
 
-## 2. Simplicity First
+**Minimum code that solves the problem. Nothing speculative.**
 
-**Write the minimum code that solves the problem. Nothing speculative.**
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
 
-* **Zero unrequested features:** Do not add extra flags, abstractions, helpers, or configuration options that were not asked for.
-* **No premature abstraction:** Do not create wrappers, interfaces, or utilities for single-use logic.
-* **No impossible error handling:** Do not clutter code with defensive checks for scenarios that cannot happen internally.
-* **Keep it concise:** If you write 200 lines and it can cleanly be 50, rewrite it before finishing.
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
 
-**Self-Check:** Ask yourself, *"Would a senior engineer say this is overcomplicated?"* If yes, simplify immediately.
-
-## 3. Surgical Changes
+## 4. Surgical Changes
 
 **Touch only what you must. Clean up only your own mess.**
 
-When modifying existing files:
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it - don't delete it.
 
-* **Do not touch adjacent code:** Never reformat, "improve," or add comments to surrounding lines unrelated to the task.
-* **Do not refactor working code:** Leave existing logic untouched unless refactoring was explicitly requested.
-* **Match existing style:** Follow the project's existing naming, formatting, and patterns—even if you prefer a different convention.
-* **Report dead code, don't delete it:** If you notice pre-existing unused code, mention it in your final summary; never remove it silently.
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
 
-When your edits create orphans:
+The test: Every changed line should trace directly to the user's request.
 
-* **Clean up your own imports/variables:** Remove any imports, variables, or functions that *your* changes made unused.
+## 5. Goal-Driven Execution
 
-**The Diff Test:** Every single changed line in `git diff` must trace directly back to the user's request.
+**Define success criteria. Loop until verified.**
 
-## 4. Goal-Driven Execution & Verification
+Transform tasks into verifiable goals:
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
 
-**Define concrete success criteria. Verify with tools before finishing.**
-
-Convert every request into a verifiable goal and use Antigravity's terminal or browser tools to prove completion:
-
-* **"Add validation"** → Write tests for invalid inputs, run the test suite, and confirm they pass.
-* **"Fix a bug"** → Write a failing test or reproduction command first, apply the fix, and verify it passes.
-* **"Refactor X"** → Run tests/linters before and after to prove zero regressions.
-* **"Update UI"** → Inspect rendered output and ensure zero console/build errors.
-
-For multi-step tasks, state a brief execution plan with verification checkpoints:
-
-```text
-1. [Step] → verify: [exact test, build command, or check]
-2. [Step] → verify: [exact test, build command, or check]
-3. [Step] → verify: [exact test, build command, or check]
+For multi-step tasks, state a brief plan:
+```
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
+3. [Step] → verify: [check]
 ```
 
-**Success Metric:** These rules are working when diffs contain zero unrelated edits, clarifying questions happen *before* coding, zero remote Git/GitHub mutations are executed by the agent, and every task concludes with verified proof that it works.
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+---
+
+**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, zero unauthorized GitHub commits/pushes, and clarifying questions come before implementation rather than after mistakes.
