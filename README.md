@@ -60,7 +60,3 @@ You can append project-specific context to the bottom of `GEMINI.md` so the agen
 - **Restricted Paths:** Files or directories the agent should never modify without explicit permission.
 
 ---
-
-## Credits & License
-
-Adapted from community LLM coding best practices (`CLAUDE.md`) and tailored specifically for **Google Antigravity**'s agentic workflow. Free to use, modify, and share under the MIT License.
